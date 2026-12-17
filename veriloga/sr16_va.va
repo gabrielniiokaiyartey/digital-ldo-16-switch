@@ -1,0 +1,29 @@
+// VerilogA for dldo_lib, sr16_va, veriloga
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module sr16_va (up, clk, rstb, g);
+	input up, clk, rstb; output [15:0] g;
+	electrical up, clk, rstb;
+	electrical [15:0] g;
+	parameter real vdd = 1.0;
+	integer q[0:15]; integer i; genvar k;
+
+	analog begin
+		@(initial_step) for (i = 0; i < 16; i = i + 1) q[i] = 0;
+		@(cross(V(clk) - vdd/2, -1)) begin
+			if (V(rstb) < vdd/2) for (i = 0; i < 16; i = i + 1) q[i] = 0;
+			else if (V(up) > vdd/2) begin
+				for (i = 15; i > 0; i = i - 1) q[i] = q[i -1];
+				q[0] = 1;
+			end else begin
+				for (i = 0; i < 15; i = i + 1) q[i] = q[i + 1];
+				q[15] = 0;
+			end
+		end
+		for (k = 0; k < 16; k = k + 1)
+			V(g[k]) <+ transition(q[k] ? 0 : vdd, 0, 20p, 20p);
+		end
+
+endmodule

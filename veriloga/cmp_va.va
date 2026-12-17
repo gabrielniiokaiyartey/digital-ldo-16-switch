@@ -1,0 +1,18 @@
+// VerilogA for dldo_lib, cmp_va, veriloga
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module cmp_va(vp, vn, clk, out);
+	input vp, vn, clk; output out;
+	electrical vp, vn, clk, out;
+	parameter real vdd = 1.0;
+	real state;
+	analog begin
+		@(initial_step) state = 0;
+		@(cross(V(clk) - vdd/2, +1)) state = (V(vp) > V(vn)) ? vdd : 0;
+		V(out) <+ transition(state, 0, 20p, 20p);
+	end
+
+
+endmodule
